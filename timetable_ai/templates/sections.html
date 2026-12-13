@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_btn, edit_btn %}
+{% block title %}Sections{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Sections</h1><p>Student groups. Strength decides which rooms are eligible.</p></div></div>
+<form class="card" method="post" style="margin-bottom:18px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-row">
+    <div><label>Department</label><input name="department" value="CSE" required placeholder="CSE"></div>
+    <div><label>Year</label><input name="year" type="number" min="1" max="6" value="1" required></div>
+    <div><label>Sections (A, B, C...)</label><input name="letters" value="A, B" required placeholder="A, B"></div>
+    <div><label>Students per section</label><input name="strength" type="number" min="1" max="500" required></div>
+    <div><label>Shift</label><select name="shift">{% for n in TT.SHIFT_NAMES %}<option value="{{ loop.index0 }}">{{ n }}</option>{% endfor %}</select></div>
+    <button class="btn">Add sections</button>
+  </div>
+  <p class="muted" style="margin:10px 0 0">Type <b>A, B</b> to create both at once, e.g. CSE-1A and CSE-1B.</p>
+</form>
+<div class="card">
+  <table class="data">
+    <tr><th>Section</th><th>Strength</th><th>Subjects</th><th>Weekly hours</th><th></th></tr>
+    {% for s in items %}
+    <tr><td><b>{{ s.name }}</b></td><td>{{ s.strength }}</td><td>{{ s.subjects|length }}</td>
+        <td>{{ s.subjects|sum(attribute='hours_per_week') }}</td>
+        <td style="text-align:right">{{ edit_btn('sections', s.id) }} {{ delete_btn('main.sections_delete', s.id) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No sections yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

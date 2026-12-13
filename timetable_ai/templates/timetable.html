@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Timetables{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Timetables</h1><p>View by section, faculty or room.</p></div>
+  <div class="actions" style="display:flex;gap:10px">
+    {% if not empty and selected %}
+    {% if view == 'section' %}
+    <a class="btn" target="_blank" href="{{ url_for('main.export_printout', id=selected) }}">College PDF</a>
+    <a class="btn ghost" target="_blank" href="{{ url_for('main.export_printout', all=1) }}">College PDF · all</a>
+    {% endif %}
+    <a class="btn ghost" target="_blank" href="{{ url_for('main.export_pdf', view=view, id=selected) }}">PDF · this {{ view }}</a>
+    <a class="btn ghost" target="_blank" href="{{ url_for('main.export_pdf', view=view, all=1) }}">PDF · all {{ view }}s</a>
+    {% endif %}
+    <a class="btn ghost" href="{{ url_for('main.export_csv') }}">Export CSV</a>
+    <button class="btn ghost" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+  <div class="tabs">
+    {% for v in ('section', 'faculty', 'room') %}
+    <a href="{{ url_for('main.timetable', view=v) }}" class="{{ 'on' if view == v }}">{{ v|capitalize }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" class="picker" style="min-width:260px">
+    <input type="hidden" name="view" value="{{ view }}">
+    <select name="id" onchange="this.form.submit()">
+      {% for e in entities %}<option value="{{ e.id }}" {{ 'selected' if e.id == selected }}>{{ e.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if view == 'section' and not empty %}<p class="muted" style="margin:0 0 12px">Tip: drag a class onto a highlighted slot to move it, or onto another class to swap. Only legal slots light up.</p>{% endif %}
+{% if empty %}
+<div class="card"><p>No timetable yet. Go to the <a href="{{ url_for('main.dashboard') }}">dashboard</a> and press <b>Generate timetable</b>.</p></div>
+{% else %}
+<div class="card tt-wrap">
+  <table class="tt">
+    {% if view != 'section' %}
+    <tr class="shiftrow">
+      <th class="day"></th>
+      {% for name, n in groups %}<th colspan="{{ n }}" class="{{ 'lunch' if not name }}">{{ name }}</th>{% endfor %}
+    </tr>
+    {% endif %}
+    <tr>
+      <th class="day"></th>
+      {% for col in columns %}
+        {% if col.p is none %}<th class="lunch"></th>
+        {% else %}<th>{{ col.label }}<small>{{ col.time }}</small></th>{% endif %}
+      {% endfor %}
+    </tr>
+    {% for d, cells in rows.items() %}
+    {% set drow = d %}
+    <tr>
+      <td class="day">{{ TT.DAYS[d] }}</td>
+      {% for col in columns %}
+        {% if col.p is none %}<td class="lunch"></td>
+        {% else %}
+          {% set c = cells[col.p] %}
+          {% if c == 'skip' %}{# covered by previous colspan #}
+          {% elif c %}
+            <td class="slot c{{ c.color }} {{ 'lab' if c.kind == 'lab' }}" colspan="{{ c.span }}" style="--i: {{ drow * 10 + col.p }}"
+                data-id="{{ c.id }}" data-d="{{ drow }}" data-p="{{ col.p }}" {{ 'draggable=true' if view == 'section' and not c.group }}>
+              <b>{{ c.code }}</b>{{ c.name }}<br><em>{{ c.extra }}</em></td>
+          {% else %}<td class="drop" data-d="{{ drow }}" data-p="{{ col.p }}"></td>{% endif %}
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/timetable.js') }}"></script>{% endblock %}

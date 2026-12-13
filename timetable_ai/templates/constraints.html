@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_btn %}
+{% block title %}Constraints{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Constraints &amp; AI</h1><p>Tell the system when staff cannot teach, in plain English or with the form.</p></div></div>
+
+<div class="grid cols-2" style="margin-bottom:18px">
+  <form class="card" method="post" action="{{ url_for('main.constraints_ai') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>AI assistant</h2>
+    <p class="muted" style="margin:6px 0 14px">e.g. “Dr. Meera is unavailable Day B 1st shift” or “Rao busy Day A and Day C 2nd shift periods 1-2”.</p>
+    <textarea name="text" rows="3" required placeholder="Describe the restriction…"></textarea>
+    <div style="height:12px"></div>
+    <button class="btn">Apply instruction</button>
+  </form>
+  <form class="card" method="post" action="{{ url_for('main.constraints_manual') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Manual block</h2>
+    <div style="height:12px"></div>
+    <label>Faculty</label>
+    <select name="faculty_id">{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select>
+    <div style="height:10px"></div>
+    <label>Day</label>
+    <select name="day">{% for d in TT.DAYS %}<option value="{{ loop.index0 }}">{{ d }}</option>{% endfor %}</select>
+    <div style="height:10px"></div>
+          <label>Shift</label>
+    <select name="shift"><option value="all">Both shifts</option>{% for n in TT.SHIFT_NAMES %}<option value="{{ loop.index0 }}">{{ n }}</option>{% endfor %}</select>
+    <div style="height:10px"></div>
+    <div class="form-row">
+      <div><label>From period</label><input type="number" name="from_period" min="1" max="{{ TT.PER_SHIFT }}" value="1"></div>
+      <div><label>To period</label><input type="number" name="to_period" min="1" max="{{ TT.PER_SHIFT }}" value="1"></div>
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn ghost">Block slots</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Active restrictions</h2>
+  <table class="data" style="margin-top:10px">
+    <tr><th>Faculty</th><th>Day</th><th>Period</th><th></th></tr>
+    {% for u in blocks %}
+    <tr><td>{{ u.faculty.name }}</td><td>{{ TT.DAYS[u.day] }}</td><td>P{{ u.period + 1 }} · {{ TT.PERIOD_TIMES[u.period] }}</td>
+        <td style="text-align:right">{{ delete_btn('main.constraints_delete', u.id) }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No restrictions. Everyone is available all week.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Substitutes{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Substitute finder</h1>
+  <p>A teacher is absent? See who is free to cover each of their classes that day.</p></div></div>
+
+<form class="card" method="get" style="margin-bottom:18px">
+  <div class="form-row">
+    <div><label>Absent teacher</label>
+      <select name="faculty_id" required>{% for f in people %}<option value="{{ f.id }}" {{ 'selected' if f.id == fid }}>{{ f.name }}</option>{% endfor %}</select></div>
+    <div><label>Day</label>
+      <select name="day">{% for d in TT.DAYS %}<option value="{{ loop.index0 }}" {{ 'selected' if loop.index0 == day }}>{{ d }}</option>{% endfor %}</select></div>
+    <button class="btn">Find substitutes</button>
+  </div>
+</form>
+
+{% if no_timetable %}
+<div class="card"><p>Generate a timetable first, then come back here.</p></div>
+{% elif plan is not none %}
+  {% if not plan %}
+    <div class="card"><p class="good">{{ absent.name }} has no classes on {{ TT.DAYS[day] }}. Nothing to cover.</p></div>
+  {% endif %}
+  {% for s in plan %}
+  <div class="card sub-card">
+    <div class="sub-head">
+      <div><span class="pill {{ 'lab' if s.lab }}">P{{ s.start + 1 }}{% if s.length > 1 %}–P{{ s.start + s.length }}{% endif %}</span>
+        <b>{{ s.code }}</b> {{ s.name }} <span class="muted">· {{ s.section }} · {{ s.room }}</span></div>
+      <span class="muted">{{ TT.PERIOD_TIMES[s.start].split('-')[0] }}–{{ TT.PERIOD_TIMES[s.start + s.length - 1].split('-')[1] }}</span>
+    </div>
+    <div class="chips">
+      {% for o in s.options %}
+        <span class="chip {{ 'same' if o.same_dept }}">{{ o.name }}<small>{{ o.department }} · {{ o.load }}h that day</small></span>
+      {% else %}<span class="muted">Nobody is free for this slot. Consider swapping it with another class.</span>{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  {% if plan %}<p class="muted">Red-outlined chips are from the same department. Suggestions only: your saved timetable is not changed.</p>{% endif %}
+{% endif %}
+{% endblock %}

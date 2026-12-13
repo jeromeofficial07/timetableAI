@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_btn %}
+{% block title %}Versions{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Versions</h1><p>Save the timetable before you experiment, compare two versions, or go back to an older one.</p></div></div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin-bottom:18px">
+  <form class="card" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3 style="margin-top:0">Save the current timetable</h3>
+    <label>Name</label>
+    <input name="name" maxlength="80" placeholder="e.g. Odd semester - final draft">
+    <div style="height:14px"></div>
+    <button class="btn" {{ 'disabled' if not live }}>Save version</button>
+    {% if not live %}<p class="muted" style="margin:10px 0 0">Generate a timetable first.</p>{% endif %}
+    <p class="muted" style="margin:12px 0 0">A copy is also kept automatically each time you press Generate (the last 5).</p>
+  </form>
+
+  <form class="card" method="get">
+    <h3 style="margin-top:0">Compare two versions</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      {% for field, chosen in (('a', a), ('b', b)) %}
+      <div><label>{{ 'From' if field == 'a' else 'To' }}</label>
+        <select name="{{ field }}">
+          <option value="current" {{ 'selected' if chosen == 'current' }}>Current timetable</option>
+          {% for v in items %}<option value="{{ v.id }}" {{ 'selected' if chosen == v.id|string }}>{{ v.name }}</option>{% endfor %}
+        </select></div>
+      {% endfor %}
+    </div>
+    <div style="height:14px"></div>
+    <button class="btn">Compare</button>
+  </form>
+</div>
+
+{% if diff %}
+<div class="card" style="margin-bottom:18px">
+  <h3 style="margin-top:0">{{ diff.a }} <span class="muted">→</span> {{ diff.b }}</h3>
+  <p class="muted" style="margin:0 0 14px">{{ diff.total_a }} classes before, {{ diff.total_b }} after · {{ diff.unchanged }} unchanged · {{ diff.changes|length }} change{{ '' if diff.changes|length == 1 else 's' }}</p>
+  {% if diff.changes %}
+  <table class="data">
+    <tr><th>Section</th><th>Subject</th><th>Change</th><th>Details</th></tr>
+    {% for c in diff.changes %}
+    <tr><td>{{ c.section }}</td><td><b>{{ c.code }}</b> <span class="muted">{{ c.name }}</span></td>
+        <td><span class="pill {{ 'lab' if c.kind in ('removed', 'teacher') }}">{{ c.kind }}</span></td><td>{{ c.text }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>These two timetables are identical.</p>{% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <table class="data">
+    <tr><th>Name</th><th>Saved</th><th>Classes</th><th></th></tr>
+    {% for v in items %}
+    <tr><td><b>{{ v.name }}</b> {% if v.auto %}<span class="pill">auto</span>{% endif %}</td>
+        <td class="muted">{{ v.created_at.strftime('%d %b %Y, %H:%M') }}</td><td>{{ v.items|length }}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <a class="btn ghost sm" href="{{ url_for('main.versions', a=v.id, b='current') }}">Compare with current</a>
+          <form method="post" action="{{ url_for('main.versions_restore', pk=v.id) }}" onsubmit="return confirm('Replace the current timetable with this version?')" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">Restore</button></form>
+          {{ delete_btn('main.versions_delete', v.id) }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No saved versions yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

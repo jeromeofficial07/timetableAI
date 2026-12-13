@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_btn, edit_btn %}
+{% block title %}Faculty{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Faculty</h1><p>Teaching staff, their daily workload cap and optional preferences.</p></div></div>
+<form class="card" method="post" style="margin-bottom:18px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-row">
+    <div><label>Name</label><input name="name" required placeholder="Dr. Priya Sharma"></div>
+    <div><label>Short name <small class="muted">(printed)</small></label><input name="short" maxlength="12" placeholder="PS"></div>
+    <div><label>Department</label><input name="department" placeholder="CSE"></div>
+    <div><label>Shift</label><select name="shift"><option value="both">Both shifts</option>{% for n in TT.SHIFT_NAMES %}<option value="{{ loop.index0 }}">{{ n }} only</option>{% endfor %}</select></div>
+    <div><label>Max periods / day</label><input name="max_per_day" type="number" min="1" max="8" value="4" required></div>
+    <div><label>Prefers <small class="muted">(wish)</small></label><select name="prefer"><option value="both">No preference</option><option value="early">Early periods</option><option value="late">Late periods</option></select></div>
+    <div><label>Most in a row <small class="muted">(rule)</small></label><input name="max_run" type="number" min="1" max="{{ TT.PER_SHIFT }}" placeholder="no limit"></div>
+    <div><label>Free day <small class="muted">(wish)</small></label><select name="day_off"><option value="both">None</option>{% for d in TT.DAYS %}<option value="{{ loop.index0 }}">{{ d }}</option>{% endfor %}</select></div>
+    <button class="btn">Add faculty</button>
+  </div>
+</form>
+<div class="card">
+  <table class="data">
+    <tr><th>Name</th><th>Short</th><th>Department</th><th>Shift</th><th>Max / day</th><th>Preferences</th><th>Blocked</th><th></th></tr>
+    {% for f in items %}
+    <tr><td><b>{{ f.name }}</b></td><td><span class="pill">{{ f.abbr }}</span></td><td>{{ f.department }}</td><td>{{ TT.SHIFT_NAMES[f.shift] if f.shift is not none else 'Both' }}</td><td>{{ f.max_per_day }}</td>
+        <td class="muted">{% set bits = [] %}{% if f.prefer %}{% set _ = bits.append(f.prefer ~ ' periods') %}{% endif %}{% if f.max_run %}{% set _ = bits.append('max ' ~ f.max_run ~ ' in a row') %}{% endif %}{% if f.day_off is not none %}{% set _ = bits.append(TT.DAYS[f.day_off] ~ ' free') %}{% endif %}{{ bits|join(' · ') if bits else '-' }}</td>
+        <td class="muted">{{ f.unavailable|length }}</td><td style="text-align:right">{{ edit_btn('faculty', f.id) }} {{ delete_btn('main.faculty_delete', f.id) }}</td></tr>
+    {% else %}<tr><td colspan="8" class="muted">No faculty yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

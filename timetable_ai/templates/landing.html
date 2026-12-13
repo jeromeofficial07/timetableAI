@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Clash-free college timetables{% endblock %}
+{% block bodyclass %}landing{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+  <script>
+    document.documentElement.classList.add('js');
+    setTimeout(function () { document.documentElement.classList.add('failsafe'); }, 7000);
+  </script>
+{% endblock %}
+
+{% block body %}
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-top"><span>Timetable AI</span><span>Academic scheduling</span></div>
+  <div class="loader-num"><span id="loaderNum">0</span><i>%</i></div>
+  <div class="loader-bar"><b id="loaderBar"></b></div>
+</div>
+<div class="cursor" id="cursorDot"></div><div class="cursor-ring" id="cursorRing"></div>
+
+<header class="topbar" id="topbar">
+  <a class="tb-brand" href="#top">Timetable<em>AI</em></a>
+  <nav class="tb-nav"><a href="#how">How it works</a><a href="#rules">The rules</a><a href="#features">Features</a></nav>
+  <a class="tb-cta" data-magnetic href="{{ url_for('main.dashboard' if session.get('user') else 'main.login') }}">
+    {{ 'Open dashboard' if session.get('user') else 'Sign in' }}</a>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-shade"></div>
+  <div class="hero-inner">
+    <p class="eyebrow" data-hero>For colleges &amp; universities · Constraint-based scheduling</p>
+    <h1 class="mega" aria-label="Timetables, solved.">
+      <span class="ln"><span>Timetables,</span></span>
+      <span class="ln"><span><em>solved.</em></span></span>
+    </h1>
+    <div class="hero-foot">
+      <p data-hero>Add your staff, rooms and subjects. A constraint solver builds a clash-free weekly timetable in seconds, and rebuilds it whenever life changes.</p>
+      <div class="hero-actions" data-hero>
+        <a class="btn-big" data-magnetic href="{{ url_for('main.dashboard' if session.get('user') else 'main.login') }}"><span>Open the app</span><i>→</i></a>
+        <a class="btn-line" href="#how">See how it works</a>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue" data-hero><span></span>Scroll</div>
+</section>
+
+<div class="sheet">
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {% for _ in range(2) %}
+      <span>No clashes</span><b>✦</b><span>Labs stay unbroken</span><b>✦</b><span>Lunch respected</span><b>✦</b>
+      <span>Excel import</span><b>✦</b><span>Plain-English rules</span><b>✦</b><span>Print ready</span><b>✦</b>
+      {% endfor %}
+    </div>
+  </div>
+
+  <section class="statement wrap">
+    <p class="kicker">The problem</p>
+    <p class="statement-text" data-words>Double-booked labs, overloaded teachers and rooms that are too small are not edge cases. They are the whole job. Let the machine do the arithmetic, so people can make the decisions.</p>
+  </section>
+
+  <section class="pin" id="how">
+    <div class="pin-inner wrap">
+      <div class="pin-copy">
+        <p class="kicker">How it works</p>
+        <div class="steps">
+          <div class="step" data-step="1"><span class="num">01</span><h2>Bring your people<br>and places.</h2>
+            <p>Upload one Excel file, or type it in. Faculty, sections, rooms and subjects, with hours per week.</p></div>
+          <div class="step" data-step="2"><span class="num">02</span><h2>Say what<br>can't happen.</h2>
+            <p>Type “Dr. Meera is unavailable Monday morning”. The assistant turns it into a blocked slot.</p></div>
+          <div class="step" data-step="3"><span class="num">03</span><h2>Press generate.<br>Watch it fill.</h2>
+            <p>The solver places every class, avoiding every clash, and shows the result by section, teacher or room.</p></div>
+        </div>
+        <div class="pin-progress"><b id="pinBar"></b></div>
+      </div>
+      <div class="pin-board" id="board" aria-label="Animated timetable preview"></div>
+    </div>
+  </section>
+
+  <section class="rules wrap" id="rules">
+    <div class="rules-head"><p class="kicker">The rules</p>
+      <h2 class="h-xl">Six things the solver<br><em>never</em> gets wrong.</h2></div>
+    <ol class="rule-list">
+      <li><span>01</span><h3>No double-booking</h3><p>A teacher, a room or a section is never in two places in the same period.</p></li>
+      <li><span>02</span><h3>Labs stay in one piece</h3><p>Practicals run as two consecutive periods and never straddle the lunch break.</p></li>
+      <li><span>03</span><h3>Blocked slots are sacred</h3><p>Every unavailable day and period you enter is honoured.</p></li>
+      <li><span>04</span><h3>Fair daily load</h3><p>No teacher is scheduled above their own daily limit.</p></li>
+      <li><span>05</span><h3>Rooms that fit</h3><p>Class size must fit the room, and labs only go in laboratories.</p></li>
+      <li><span>06</span><h3>A balanced week</h3><p>Each subject is spread across the days instead of piled into one.</p></li>
+    </ol>
+  </section>
+
+  <section class="features wrap" id="features">
+    <p class="kicker">Built for the front office</p>
+    <h2 class="h-xl">Everything around<br>the solver, too.</h2>
+    <div class="cards">
+      <article class="fcard"><span>↥</span><h3>Excel import</h3><p>Download the template, fill it, upload. Mistakes are reported by row, and nothing half-saves.</p></article>
+      <article class="fcard"><span>✎</span><h3>Plain-English rules</h3><p>Describe a restriction in a sentence. An optional local model understands more phrasing.</p></article>
+      <article class="fcard"><span>✓</span><h3>Pre-flight checks</h3><p>Spots impossible data, like a teacher with more hours than free slots, before you generate.</p></article>
+      <article class="fcard"><span>◫</span><h3>Three views</h3><p>See the same timetable by section, by faculty member or by room.</p></article>
+      <article class="fcard"><span>⎙</span><h3>Print and export</h3><p>A clean print layout and a CSV export for sharing or further processing.</p></article>
+      <article class="fcard"><span>↻</span><h3>Change and regenerate</h3><p>Edit anything and rebuild. A failed run never destroys your last good timetable.</p></article>
+    </div>
+  </section>
+
+  <section class="cta">
+    <canvas id="ctaCanvas"></canvas>
+    <div class="cta-inner">
+      <h2 class="mega-sm">Build this semester's<br>timetable <em>today.</em></h2>
+      <a class="btn-big light" data-magnetic href="{{ url_for('main.dashboard' if session.get('user') else 'main.login') }}"><span>Open the app</span><i>→</i></a>
+    </div>
+  </section>
+
+  <footer class="foot wrap"><span>Timetable AI</span><span>Flask · OR-Tools CP-SAT</span><a href="#top">Back to top ↑</a></footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/gsap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/ScrollTrigger.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/lenis.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/gridart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}

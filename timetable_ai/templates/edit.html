@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Edit{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Edit {{ entity[:-1] if entity != 'faculty' else 'faculty member' }}</h1>
+  <p>Changes apply to the next timetable you generate.</p></div>
+</div>
+<form class="card" method="post" style="max-width:640px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for key, label, kind, options in fields %}
+    <label>{{ label }}</label>
+    {% if kind == 'select' %}
+      <select name="{{ key }}">
+        {% for val, text in options %}<option value="{{ val }}"
+          {{ 'selected' if val|string == ('both' if (obj|attr(key)) is none else (obj|attr(key))|string) }}>{{ text }}</option>{% endfor %}
+      </select>
+    {% elif kind == 'multi' %}
+      {% set chosen = (obj|attr(key))|map(attribute='id')|list %}
+      <select name="{{ key }}" multiple size="6">
+        {% for val, text in options %}<option value="{{ val }}" {% if val in chosen %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      </select>
+      <p class="muted" style="margin:6px 0 0">Ctrl+click to pick several. Everyone chosen is busy at that time too.</p>
+    {% else %}
+      {% set cur = obj|attr(key) %}
+      <input name="{{ key }}" type="{{ kind }}" value="{{ '' if cur is none else cur }}" {{ '' if key in ('elective', 'students', 'short', 'max_run') else 'required' }}>
+    {% endif %}
+    <div style="height:14px"></div>
+  {% endfor %}
+  {% if entity == 'subjects' %}
+    <p class="muted" style="margin:0 0 6px">Elective group: give two subjects of the same section the same name (e.g. "Elective 1") and they will run in the same period, with different teachers and rooms.</p>
+    <p class="muted" style="margin:0 0 14px">Saving removes this subject's current timetable slots; regenerate afterwards.</p>
+  {% endif %}
+  <div style="display:flex;gap:10px">
+    <button class="btn">Save changes</button>
+    <a class="btn ghost" href="{{ url_for('main.' + entity) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

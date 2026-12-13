@@ -1,0 +1,10 @@
+{% macro delete_btn(endpoint, pk) %}
+<form method="post" action="{{ url_for(endpoint, pk=pk) }}" onsubmit="return confirm('Delete this entry?')" style="display:inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn ghost sm">Delete</button>
+</form>
+{% endmacro %}
+
+{% macro edit_btn(entity, pk) %}
+<a class="btn ghost sm" href="{{ url_for('main.edit', entity=entity, pk=pk) }}">Edit</a>
+{% endmacro %}

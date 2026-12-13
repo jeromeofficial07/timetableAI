@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-card">
+  <canvas id="dashCanvas"></canvas>
+  <div class="hero-shade"></div>
+  <div class="hero-card-in">
+    <p class="eyebrow"><span data-greet>Welcome</span>, {{ session['user'] }}</p>
+    <h1>Let's build this<br>week's <em>timetable.</em></h1>
+    <div class="hero-row">
+      <form method="post" action="{{ url_for('main.generate') }}" data-busy="Solving…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="gen"><span>Generate timetable</span><i>→</i></button>
+      </form>
+      <div class="hero-meta">
+        {% if last %}<span class="chip-d">Last run · {{ last.status }} · {{ last.seconds }}s</span>
+        {% else %}<span class="chip-d">No runs yet</span>{% endif %}
+        <span class="chip-d">{{ stats['Sessions'] }} classes scheduled</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if checklist|selectattr(1, 'equalto', false)|list %}
+<section class="card" style="margin-bottom:18px">
+  <h2>Getting started</h2>
+  <ol class="checklist">
+    {% for label, done, ep in checklist %}
+    <li class="{{ 'done' if done }}"><span class="tick">{{ '✓' if done else loop.index }}</span>
+      {% if done %}{{ label }}{% else %}<a href="{{ url_for(ep) }}">{{ label }} →</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  <p class="muted" style="margin:12px 0 0">Prefer bulk entry? <a href="{{ url_for('main.import_page') }}">Import everything from Excel</a>.</p>
+</section>
+{% endif %}
+
+<div class="grid stats">
+  {% for label, n in stats.items() %}
+  <div class="card stat"><b>{{ n }}</b><span>{{ label }}</span></div>
+  {% endfor %}
+</div>
+
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Pre-flight checks</h2>
+    <p class="muted" style="margin:6px 0 16px">Catches the usual causes of infeasible schedules before the solver runs.</p>
+    {% for lvl, msg in issues %}<div class="issue {{ lvl }}">{{ msg }}</div>
+    {% else %}<p class="good">✓ All checks passed. Data looks schedulable.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Recent runs</h2>
+    <table class="data" style="margin-top:10px">
+      {% for r in runs %}
+      <tr><td>{{ r.created_at.strftime('%d %b %H:%M') }}</td>
+          <td><span class="pill {{ 'lab' if r.status not in ('OPTIMAL','FEASIBLE') }}">{{ r.status }}</span></td>
+          <td class="muted">{{ r.seconds }}s</td></tr>
+      {% else %}<tr><td class="muted">No runs yet.</td></tr>{% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/gridart.js') }}"></script>
+<script>GridArt(document.getElementById('dashCanvas'), { maxAlpha: 0.38 });</script>
+{% endblock %}

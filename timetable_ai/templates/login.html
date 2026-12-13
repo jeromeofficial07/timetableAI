@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block bodyclass %}auth{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <aside class="auth-art">
+    <canvas id="authCanvas"></canvas>
+    <div class="auth-art-copy">
+      <a class="auth-brand" href="{{ url_for('main.landing') }}">Timetable<em>AI</em></a>
+      <h2>Every period,<br><em>in its place.</em></h2>
+    </div>
+  </aside>
+  <section class="auth-form">
+    <form class="auth-card" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p class="kicker-sm">Staff sign in</p>
+      <h1>Welcome back.</h1>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}" style="margin-top:18px">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      <div class="field"><input name="username" id="u" placeholder=" " autofocus required autocomplete="username"><label for="u">Username</label></div>
+      <div class="field"><input name="password" id="p" type="password" placeholder=" " required autocomplete="current-password"><label for="p">Password</label></div>
+      <button class="btn auth-btn">Sign in <span>→</span></button>
+      <a class="auth-back" href="{{ url_for('main.landing') }}">← Back to home</a>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/gridart.js') }}"></script>
+<script>GridArt(document.getElementById('authCanvas'), { maxAlpha: 0.42 });</script>
+{% endblock %}

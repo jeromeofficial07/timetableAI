@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_btn, edit_btn %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Subjects</h1><p>Each row = one lead teacher teaching one subject to one section. Parallel electives share an Elective group; lab batches list their other teachers.</p></div></div>
+<form class="card" method="post" style="margin-bottom:18px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-row">
+    <div><label>Code</label><input name="code" required placeholder="CS301"></div>
+    <div><label>Name</label><input name="name" required placeholder="Data Structures"></div>
+    <div><label>Section</label><select name="section_id" required>{% for s in sections %}<option value="{{ s.id }}">{{ s.name }} ({{ TT.SHIFT_NAMES[s.shift or 0] }})</option>{% endfor %}</select></div>
+    <div><label>Lead teacher</label><select name="faculty_id" required>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }} ({{ TT.SHIFT_NAMES[f.shift] if f.shift is not none else 'Both shifts' }})</option>{% endfor %}</select></div>
+    <div><label>Type</label><select name="kind"><option value="theory">Theory</option><option value="lab">Lab</option></select></div>
+    <div><label>Hours / week</label><input name="hours_per_week" type="number" min="1" max="20" value="4" required></div>
+    <div><label>Lab block <small class="muted">(labs only)</small></label><select name="lab_periods"><option value="2">2 periods</option><option value="3">3 periods</option></select></div>
+    <div><label>Other teachers <small class="muted">(optional, Ctrl+click for several)</small></label>
+      <select name="co_faculty" multiple size="4">{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></div>
+    <div><label>Elective group <small class="muted">(optional)</small></label><input name="elective" maxlength="40" placeholder="e.g. Elective 1"></div>
+    <div><label>Students <small class="muted">(optional)</small></label><input name="students" type="number" min="1" max="500" placeholder="whole class"></div>
+    <button class="btn">Add subject</button>
+  </div>
+</form>
+<div class="card">
+  <table class="data">
+    <tr><th>Section</th><th>Code</th><th>Subject</th><th>Faculty</th><th>Type</th><th>Hrs</th><th>Elective</th><th></th></tr>
+    {% for s in items %}
+    <tr><td>{{ s.section.name }}</td><td><b>{{ s.code }}</b></td><td>{{ s.name }}</td>
+        <td>{{ s.faculty.name }}{% if s.co_faculty %} <span class="muted">+ {{ s.co_faculty|map(attribute='name')|join(', ') }}</span>{% endif %}</td>
+        <td><span class="pill {{ 'lab' if s.kind == 'lab' }}">{{ s.kind }}{% if s.kind == 'lab' %} · {{ s.length }}p{% endif %}</span></td><td>{{ s.hours_per_week }}</td>
+        <td>{% if s.elective %}<span class="pill">{{ s.elective }}</span>{% if s.students %} <span class="muted">{{ s.students }} students</span>{% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
+        <td style="text-align:right">{{ edit_btn('subjects', s.id) }} {{ delete_btn('main.subjects_delete', s.id) }}</td></tr>
+    {% else %}<tr><td colspan="8" class="muted">No subjects yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Import{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Import from Excel</h1><p>Load all faculty, sections, rooms and subjects in one go.</p></div></div>
+
+{% if errors %}
+<div class="card" style="margin-bottom:18px;border-color:#e2a89d">
+  <h2 style="color:var(--red-deep)">Nothing was imported. Fix these and upload again:</h2>
+  <div style="margin-top:12px">{% for e in errors %}<div class="issue error">{{ e }}</div>{% endfor %}</div>
+</div>
+{% elif counts %}
+<div class="card" style="margin-bottom:18px">
+  <h2 class="good">✓ Import complete</h2>
+  <table class="data" style="margin-top:10px">
+    {% for k, v in counts.items() %}<tr><td>{{ k }}</td><td><b>{{ v }}</b></td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="grid cols-2">
+  <div class="card">
+    <h2>How it works</h2>
+    <ol style="line-height:1.9;padding-left:20px;margin:12px 0 0">
+      <li>Download the template.</li>
+      <li>Fill the <b>Faculty, Sections, Rooms, Subjects</b> sheets and delete the grey sample rows.</li>
+      <li>Upload the file here. If any row is wrong, nothing is saved and you'll see exactly which row.</li>
+      <li>Go to the dashboard and press <b>Generate timetable</b>.</li>
+    </ol>
+    <div style="height:16px"></div>
+    <a class="btn ghost" href="{{ url_for('main.import_template') }}">Download template (.xlsx)</a>
+  </div>
+  <form class="card" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Upload</h2>
+    <div style="height:14px"></div>
+    <label>Excel file (.xlsx, max 2 MB)</label>
+    <input type="file" name="file" accept=".xlsx" required>
+    <div style="height:16px"></div>
+    <button class="btn">Import</button>
+    <p class="muted" style="margin-top:14px">Names that already exist are updated, not duplicated.</p>
+  </form>
+</div>
+{% endblock %}

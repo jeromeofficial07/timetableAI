@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Dashboard{% endblock %} · Timetable AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app-pro.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% if session.get('user') %}
+<div class="pt" id="pt"></div>
+<aside class="side">
+  <div class="brand">Timetable<em>AI</em><small>Academic scheduling</small></div>
+  <nav class="nav">
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('main.dashboard') }}" class="{{ 'on' if ep == 'main.dashboard' }}"><i>01</i>Dashboard</a>
+    <a href="{{ url_for('main.timetable') }}" class="{{ 'on' if ep == 'main.timetable' }}"><i>02</i>Timetables</a>
+    <a href="{{ url_for('main.substitute') }}" class="{{ 'on' if ep == 'main.substitute' }}"><i>03</i>Substitutes</a>
+    <div class="sep">Master data</div>
+    <a href="{{ url_for('main.faculty') }}" class="{{ 'on' if ep == 'main.faculty' }}"><i>04</i>Faculty</a>
+    <a href="{{ url_for('main.sections') }}" class="{{ 'on' if ep == 'main.sections' }}"><i>05</i>Sections</a>
+    <a href="{{ url_for('main.subjects') }}" class="{{ 'on' if ep == 'main.subjects' }}"><i>06</i>Subjects</a>
+    <a href="{{ url_for('main.rooms') }}" class="{{ 'on' if ep == 'main.rooms' }}"><i>07</i>Rooms</a>
+    <a href="{{ url_for('main.import_page') }}" class="{{ 'on' if ep == 'main.import_page' }}"><i>08</i>Import from Excel</a>
+    <div class="sep">Rules</div>
+    <a href="{{ url_for('main.constraints') }}" class="{{ 'on' if ep == 'main.constraints' }}"><i>09</i>Constraints &amp; AI</a>
+    <a href="{{ url_for('main.versions') }}" class="{{ 'on' if ep == 'main.versions' }}"><i>10</i>Versions</a>
+  </nav>
+  <form method="post" action="{{ url_for('main.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="linkbtn">Sign out ({{ session['user'] }})</button>
+  </form>
+</aside>
+{% endif %}
+{% block body %}
+<main>
+  {% if session.get('user') %}
+  <div class="topline">
+    <span>Timetable AI <b>/</b> {{ self.title() }}</span>
+    <button type="button" id="cmdBtn" class="cmd-btn">Quick jump <kbd>Ctrl</kbd><kbd>K</kbd></button>
+  </div>
+  {% endif %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
