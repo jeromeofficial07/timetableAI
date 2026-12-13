@@ -1,10 +1,14 @@
 """Central configuration. Everything environment-specific comes from env vars."""
 import os
 
+_db_url = os.environ.get("DATABASE_URL", "sqlite:///timetable.db")
+if _db_url.startswith("postgres://"):                     # Render / Heroku style URL
+    _db_url = _db_url.replace("postgres://", "postgresql://", 1)
+
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "change-me-in-production")
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///timetable.db")
+    SQLALCHEMY_DATABASE_URI = _db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024   # reject uploads over 2 MB
 
